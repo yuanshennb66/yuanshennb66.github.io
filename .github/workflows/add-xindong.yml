@@ -1,0 +1,30 @@
+name: Add 鼠于你的心动 game page
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/add-xindong.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  add-game:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Fetch single-file game into /xindong
+        run: |
+          mkdir -p xindong
+          if [ ! -s xindong/index.html ]; then
+            curl -fsSL --retry 5 --retry-delay 3 "https://aka.doubaocdn.com/s/l8wtV6qIxN" -o xindong/index.html
+            echo "cecaf961fb256f86ff0c962330788e930f128ab5c8dec9e7705a9f2145458832  xindong/index.html" | sha256sum -c -
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add xindong/index.html
+            git commit -m "Add 鼠于你的心动 single-file game under /xindong [skip ci]"
+            git push
+          fi

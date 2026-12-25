@@ -1,0 +1,30 @@
+name: Add 云顶羽球 game page
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/add-yuqiu.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  add-game:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Fetch single-file game into /yuqiu
+        run: |
+          mkdir -p yuqiu
+          if [ ! -s yuqiu/index.html ]; then
+            curl -fsSL --retry 5 --retry-delay 3 "https://aka.doubaocdn.com/s/d112g19G9M" -o yuqiu/index.html
+            echo "01996d8f4bbae433aeb73ebf0f81cd245731574433d061dabd51b02996295472  yuqiu/index.html" | sha256sum -c -
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add yuqiu/index.html
+            git commit -m "Add 云顶羽球 single-file game under /yuqiu [skip ci]"
+            git push
+          fi

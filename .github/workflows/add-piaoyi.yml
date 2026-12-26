@@ -1,0 +1,30 @@
+name: Add 极速漂移 game page
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/add-piaoyi.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  add-game:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Fetch single-file game into /piaoyi
+        run: |
+          mkdir -p piaoyi
+          if [ ! -s piaoyi/index.html ]; then
+            curl -fsSL --retry 5 --retry-delay 3 "https://aka.doubaocdn.com/s/384UH1FZOB" -o piaoyi/index.html
+            echo "1d0f315ec89f60512e3ca51565398876b8fd08814108d1c64dec73d5a591fc08  piaoyi/index.html" | sha256sum -c -
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add piaoyi/index.html
+            git commit -m "Add 极速漂移 single-file game under /piaoyi [skip ci]"
+            git push
+          fi
